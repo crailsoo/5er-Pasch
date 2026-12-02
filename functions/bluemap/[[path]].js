@@ -10,7 +10,9 @@ const MAX_QUERY_LENGTH = 512;
 // Only versioned/static map assets are eligible for short edge caching.
 // JSON settings/live state are deliberately never cached.
 const CACHEABLE = /\.(?:png|jpg|jpeg|webp|js|css|woff2?|wasm)$/i;
-const CACHE_SECONDS = 120;
+const CACHE_SECONDS = 300;
+// Only rendered tile paths are cacheable, never player locations or map settings.
+const TILE = /^maps\/[^/]+\/tiles\/(?:[^/]+\/)*[^/]+\.(?:prbm|json|png)(?:\.gz)?$/i;
 
 function safePath(path, search) {
   if (!path || path === "index.html") return search.length <= MAX_QUERY_LENGTH;
@@ -172,8 +174,12 @@ export async function onRequest({ request, waitUntil }) {
   if (!safePath(path, incoming.search)) {
     return new Response("Invalid path", { status: 400 });
   }
-  const shouldCache = request.method === "GET" && incoming.search === "" &&
-    CACHEABLE.test(path) && !path.includes("/live/");
+  const isTile = TILE.test(path);
+  const isStatic = CACHEABLE.test(path) && !path.includes("/live/");
+  const cacheable = isTile || isStatic;
+  const shouldCache = request.method === "GET" && cacheable &&
+    !request.headers.has("range") && !request.headers.has("if-none-match") &&
+    !request.headers.has("if-modified-since");
   const cache = globalThis.caches?.default;
   if (shouldCache && cache) {
     try {
@@ -196,15 +202,15 @@ export async function onRequest({ request, waitUntil }) {
       }
       headers.set("location", PREFIX + location.pathname.replace(/^\/+/, "") + location.search + location.hash);
     }
-    if (path.includes("/live/") || path.endsWith(".json")) headers.set("cache-control", "no-store");
-    else if (/\.(png|jpg|jpeg|webp|js|css|woff2?|wasm)$/i.test(path)) headers.set("cache-control", "public, max-age=300");
+    if (response.status !== 200 || !cacheable) headers.set("cache-control", "no-store");
+    else headers.set("cache-control", "public, max-age=" + (isTile ? 60 : 300));
     headers.set("x-content-type-options", "nosniff");
     headers.set("referrer-policy", "no-referrer");
     headers.set("x-frame-options", "SAMEORIGIN");
     headers.delete("server");
     headers.delete("www-authenticate");
     if (shouldCache && response.status === 200) {
-      headers.set("cache-control", "public, max-age=0, s-maxage=" + CACHE_SECONDS);
+      headers.set("cache-control", "public, max-age=" + (isTile ? 60 : 300) + ", s-maxage=" + CACHE_SECONDS);
     }
     response = new Response(request.method === "HEAD" ? null : response.body, { status: response.status, headers });
     response = ensureBase(response, path);
