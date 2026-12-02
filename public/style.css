@@ -383,3 +383,22 @@ h1{font:600 clamp(74px,12vw,154px)/.9 var(--display);letter-spacing:-.07em;margi
 .chronicle-date{font-size:11px}
 .chronicle-body h3{font-size:19px}
 }
+
+
+/* BlueMap dimension navigation: one responsive viewer for every world. */
+.map-worldbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 12px}
+.map-worldbuttons{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.map-worldbuttons button{appearance:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.map-worldbuttons button:before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#79a581}
+.map-worldbuttons button[data-world="nether"]:before{background:#ce765b}
+.map-worldbuttons button[data-world="end"]:before{background:#a78bd6}
+.map-worldbuttons button[aria-pressed="true"]{background:#252a25;color:#faf8f3;border-color:#252a25}
+.map-worldbuttons button:not(:disabled):hover{border-color:#7c8b7b}
+.map-worldbuttons button:disabled{opacity:.48;cursor:not-allowed}
+.map-worldbuttons button:focus-visible,.map-worldbar a:focus-visible{outline:2px solid #79917c;outline-offset:3px}
+.map-worldbar a{font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.map-worldbar a[hidden]{display:none}
+.map-worldstatus{font-size:12px;line-height:1.45;margin:10px 0 0;opacity:.72}
+.map-worldstatus[hidden]{display:none}
+.bluemap-overlay button[data-map-retry]:not([hidden]){min-height:44px;padding:8px 16px;border:1px solid #889189;border-radius:8px;text-decoration:none}
+@media(max-width:650px){.map-worldbar{gap:9px}.map-worldbuttons{width:100%;gap:5px}.map-worldbuttons button{flex:1;justify-content:center;padding:9px 10px}.map-worldbar a{margin-left:auto}}
