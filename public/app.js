@@ -11,7 +11,56 @@
     toastTimer=setTimeout(()=>node.classList.remove("show"),2600);
   }
   const doenerButton = $("#claim-doener");
-  doenerButton?.addEventListener("click", () => toast("Ein virtueller Döner für dich! 🥙"));
+  if (doenerButton) {
+    const celebration = document.createElement("div");
+    celebration.className = "doener-celebration";
+    celebration.setAttribute("role", "status");
+    celebration.setAttribute("aria-live", "polite");
+    celebration.setAttribute("aria-atomic", "true");
+    document.body.append(celebration);
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const colors = ["#ffcf56", "#ff735d", "#ac79ff", "#64e8ca", "#fff3c4"];
+    let celebrationTimer;
+
+    doenerButton.addEventListener("click", () => {
+      clearTimeout(celebrationTimer);
+      celebration.innerHTML = `
+        <div class="doener-stage">
+          <div class="doener-rays" aria-hidden="true"></div>
+          <div class="doener-prize">
+            <span class="doener-kebab" aria-hidden="true">🥙</span>
+            <strong>LEGENDÄRER<br>DÖNER</strong>
+            <span>Virtueller Döner freigeschaltet!</span>
+          </div>
+        </div>`;
+
+      if (!reducedMotion.matches) {
+        const stage = celebration.firstElementChild;
+        for (let index = 0; index < 36; index++) {
+          const confetti = document.createElement("i");
+          confetti.className = "doener-confetti";
+          confetti.setAttribute("aria-hidden", "true");
+          confetti.style.color = colors[index % colors.length];
+          stage.append(confetti);
+
+          const angle = (index / 36) * 2 * Math.PI;
+          const distance = Math.min(window.innerWidth, window.innerHeight) * (0.32 + Math.random() * 0.32);
+          const x = Math.cos(angle) * distance;
+          const y = Math.sin(angle) * distance;
+          confetti.animate([
+            { transform: "translate(0, 0) rotate(0deg) scale(0)", opacity: 0 },
+            { transform: `translate(${x * 0.7}px, ${y * 0.85}px) rotate(180deg)`, opacity: 1, offset: 0.3 },
+            { transform: `translate(${x}px, ${y + 130}px) rotate(540deg) scale(.5)`, opacity: 0 }
+          ], { duration: 1250 + Math.random() * 650, delay: 250 + (index % 3) * 95, fill: "both" });
+        }
+      }
+
+      celebrationTimer = setTimeout(() => {
+        celebration.replaceChildren();
+      }, 3200);
+    });
+  }
   const year=$("#year");if(year) year.textContent=new Date().getFullYear();
   const server=get(cfg.serverAddress);
   const copy=$("#copy-ip"),ipLabel=$("#ip-label");
