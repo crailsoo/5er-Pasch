@@ -1,7 +1,6 @@
 (() => {
   "use strict";
   const $ = (selector) => document.querySelector(selector);
-  const number = new Intl.NumberFormat("de-DE");
   const shortDate = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "UTC" });
   const dateLabel = week => shortDate.format(new Date(week + "T12:00:00Z"));
 
@@ -93,86 +92,14 @@
     whenVisible(cup, loadCup);
   }
 
-  const duel = $("#spielerduell");
-  if (duel) {
-    const first = $("#duel-first");
-    const second = $("#duel-second");
-    const status = $("#duel-status");
-    const table = $("#duel-table");
-    const found = $("#duel-results");
-    const decimal = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
-    const stats = new Map();
-    const metrics = [
-      { label: "Spielzeit", field: "playTicks", format: value => decimal.format(value / 72000) + " h" },
-      { label: "Mob-Kills", field: "mobKills", format: value => number.format(value) },
-      { label: "Tode", field: "deaths", title: "Respawn-König", format: value => number.format(value) },
-      { label: "Gelaufene Strecke", field: "walkedCm", title: "Wanderlegende", format: value => decimal.format(value / 100000) + " km" }
-    ];
-
-    function compare() {
-      const left = stats.get(first.value);
-      const right = stats.get(second.value);
-      if (!left || !right || left === right) {
-        table.hidden = true;
-        status.textContent = "Wähle zwei verschiedene Spieler aus.";
-        return;
-      }
-      status.textContent = "";
-      $("#duel-first-name").textContent = left.username;
-      $("#duel-second-name").textContent = right.username;
-      found.replaceChildren(...metrics.map(metric => {
-        const row = node("tr");
-        const heading = node("th", metric.label);
-        heading.scope = "row";
-        const a = left[metric.field];
-        const b = right[metric.field];
-        const cellA = node("td", Number.isFinite(a) ? metric.format(a) : "–");
-        const cellB = node("td", Number.isFinite(b) ? metric.format(b) : "–");
-        if (Number.isFinite(a) && Number.isFinite(b) && a !== b) {
-          const winner = a > b ? cellA : cellB;
-          winner.classList.add("duel-high");
-          if (metric.title) winner.append(node("small", metric.title));
-          else winner.setAttribute("aria-label", winner.textContent + ", höherer Wert");
-        }
-        row.append(heading, cellA, cellB);
-        return row;
-      }));
-      table.hidden = false;
-    }
-
-    whenVisible(duel, async () => {
-      try {
-        const data = await json("/api/players");
-        for (const player of data.stats || []) stats.set(player.username, player);
-        if (stats.size < 2) {
-          status.textContent = "Sobald zwei Spieler Statistiken haben, startet das Duell.";
-          return;
-        }
-        for (const select of [first, second]) {
-          for (const name of stats.keys()) select.append(new Option(name, name));
-          select.disabled = false;
-          select.addEventListener("change", compare);
-        }
-        second.selectedIndex = 1;
-        compare();
-      } catch {
-        status.textContent = "Spielerstatistiken konnten nicht geladen werden.";
-      }
-    });
-  }
-
   const community = $("#community");
   if (community) {
     const form = $("#build-form");
     const status = $("#build-status");
-    const goalStatus = $("#goal-status");
     const gallery = $("#build-entries");
-    const goals = $("#goal-tasks");
-    const progress = $("#goal-progress");
     let browserId;
     let week;
     let builds = [];
-    let goal;
     let busy = false;
 
     function saved(key) {
@@ -239,41 +166,6 @@
       form.querySelector("button").disabled = busy || !week || Boolean(saved("pasch-build-upload:" + week));
     }
 
-    function renderGoal() {
-      const done = goal.tasks.filter(task => task.done).length;
-      $("#goal-title").textContent = goal.title;
-      progress.max = goal.tasks.length;
-      progress.value = done;
-      goalStatus.textContent = done + " von " + goal.tasks.length + " Aufgaben fertig · " + goal.required + " Bestätigungen pro Aufgabe";
-      goals.replaceChildren(...goal.tasks.map(task => {
-        const row = node("li");
-        const title = node("span", task.label + " (" + task.confirmations + "/" + goal.required + ")");
-        const confirmed = saved("pasch-goal:" + task.id);
-        const button = node("button", task.done ? "Fertig" : confirmed ? "Bestätigt" : "Fertig melden");
-        button.className = "btn btn-outline";
-        button.type = "button";
-        button.disabled = task.done || Boolean(confirmed);
-        button.addEventListener("click", async () => {
-          button.disabled = true;
-          try {
-            const result = await post("goal", { "x-pasch-target": task.id });
-            remember("pasch-goal:" + task.id, "1");
-            const confirmedCount = Math.min(goal.required, task.confirmations + (result.added ? 1 : 0));
-            try { goal = (await json("/api/community")).goal; } catch { /* Keep the last known shared state. */ }
-            const updated = goal.tasks.find(item => item.id === task.id);
-            updated.confirmations = Math.max(updated.confirmations, confirmedCount);
-            updated.done = updated.confirmations >= goal.required;
-            renderGoal();
-          } catch (error) {
-            goalStatus.textContent = error.message;
-            button.disabled = false;
-          }
-        });
-        row.append(title, button);
-        return row;
-      }));
-    }
-
     async function prepareImage(file) {
       if (!file || file.size > 20 * 1024 * 1024 || !/^image\/(png|jpeg|webp)$/.test(file.type)) {
         throw new Error("Wähle einen PNG-, JPG- oder WebP-Screenshot bis 20 MB.");
@@ -323,13 +215,11 @@
 
     whenVisible(community, async () => {
       try {
-        ({ week, builds, goal } = await json("/api/community"));
+        ({ week, builds } = await json("/api/community"));
         status.textContent = builds.length ? "" : "Diese Woche wurde noch kein Bauwerk eingereicht.";
         renderBuilds();
-        renderGoal();
       } catch {
         status.textContent = "Bauwerke konnten nicht geladen werden.";
-        goalStatus.textContent = "Fortschritt konnte nicht geladen werden.";
       }
     });
 
