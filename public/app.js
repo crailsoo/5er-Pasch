@@ -10,6 +10,8 @@
     clearTimeout(toastTimer);
     toastTimer=setTimeout(()=>node.classList.remove("show"),2600);
   }
+  const doenerButton = $("#claim-doener");
+  doenerButton?.addEventListener("click", () => toast("Ein virtueller Döner für dich! 🥙"));
   const year=$("#year");if(year) year.textContent=new Date().getFullYear();
   const server=get(cfg.serverAddress);
   const copy=$("#copy-ip"),ipLabel=$("#ip-label");
