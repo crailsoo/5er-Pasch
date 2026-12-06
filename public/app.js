@@ -28,6 +28,7 @@
     const nameInput = $("#doener-name");
     const scoreList = $("#doener-scores");
     const boardStatus = $("#doener-board-status");
+    const moreScores = $("#doener-more");
     const dayFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", dateStyle: "short" });
     const tiers = [[100, "MYTHISCH"], [90, "LEGENDÄR"], [70, "EPISCH"], [40, "KNUSPRIG"], [1, "SOLIDE"]];
     let browserId;
@@ -35,10 +36,12 @@
     let ownRoll;
     let boardDay;
     let serverEntries = [];
+    let nextCursor;
+    let boardRequest = 0;
     let rolling = false;
 
-    async function readResult(options) {
-      const response = await fetch("/api/doener", options);
+    async function readResult(options, url = "/api/doener") {
+      const response = await fetch(url, options);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       return data;
@@ -47,13 +50,11 @@
     function renderBoard() {
       const mine = ownRoll?.day === boardDay ? ownRoll.entry : null;
       const entries = new Map(serverEntries.map(entry => [entry.id, entry]));
-      if (mine) entries.set(mine.id, mine);
-      const top = [...entries.values()]
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 10);
+      if (mine && !nextCursor) entries.set(mine.id, mine);
+      const standings = [...entries.values()].sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
       let rank = 0;
-      const rows = top.map((entry, index) => {
-        if (entry.score !== top[index - 1]?.score) rank = index + 1;
+      const rows = standings.map((entry, index) => {
+        if (entry.score !== standings[index - 1]?.score) rank = index + 1;
         const row = document.createElement("li");
         const position = document.createElement("span");
         const label = document.createElement("span");
@@ -66,30 +67,40 @@
         return row;
       });
       scoreList.replaceChildren(...rows);
-      boardStatus.textContent = rows.length ? "" : "Heute wurde noch kein Döner gewürfelt.";
+      boardStatus.textContent = rows.length || nextCursor ? "" : "Heute wurde noch kein Döner gewürfelt.";
+      if (moreScores) moreScores.hidden = !nextCursor;
     }
 
-    async function loadBoard() {
+    async function loadBoard(cursor) {
+      const requestNumber = ++boardRequest;
+      const query = cursor ? "?" + new URLSearchParams({ day: boardDay, cursor }) : "";
+      if (moreScores) moreScores.disabled = true;
       try {
-        const { day, entries } = await readResult();
-        if (boardDay && day < boardDay) return;
-        boardDay = day;
-        serverEntries = entries;
+        const page = await readResult(undefined, "/api/doener" + query);
+        if (requestNumber !== boardRequest || (boardDay && page.day < boardDay)) return;
+        serverEntries = cursor && page.day === boardDay ? [...serverEntries, ...page.entries] : page.entries;
+        boardDay = page.day;
+        nextCursor = page.nextCursor;
         renderBoard();
       } catch {
-        if (!scoreList.children.length) boardStatus.textContent = "Rangliste konnte gerade nicht geladen werden.";
+        if (requestNumber === boardRequest) {
+          boardStatus.textContent = cursor ? "Weitere Plätze konnten nicht geladen werden." : "Rangliste konnte gerade nicht geladen werden.";
+        }
+      } finally {
+        if (moreScores && requestNumber === boardRequest) moreScores.disabled = false;
       }
     }
 
-    try {
-      browserId = localStorage.getItem("pasch-doener-id");
-      name = localStorage.getItem("pasch-doener-name");
+    try { name = localStorage.getItem("pasch-doener-name"); } catch { /* Visitors can still read the board. */ }
+
+    function getBrowserId() {
+      if (browserId) return browserId;
+      try { browserId = localStorage.getItem("pasch-doener-id"); } catch { /* Keep the ID in memory if needed. */ }
       if (!browserId) {
         browserId = crypto.randomUUID();
-        localStorage.setItem("pasch-doener-id", browserId);
+        try { localStorage.setItem("pasch-doener-id", browserId); } catch { /* Keep the ID in memory if needed. */ }
       }
-    } catch {
-      browserId ??= crypto.randomUUID();
+      return browserId;
     }
 
     async function roll() {
@@ -104,11 +115,12 @@
       try {
         ownRoll = await readResult({
           method: "POST",
-          headers: { "x-doener-id": browserId, "x-doener-name": name }
+          headers: { "x-doener-id": getBrowserId(), "x-doener-name": name }
         });
         if (boardDay !== ownRoll.day) {
           boardDay = ownRoll.day;
           serverEntries = [];
+          nextCursor = undefined;
         }
         renderBoard();
         celebrate(ownRoll.entry.score);
@@ -135,13 +147,8 @@
     });
     $("#doener-name-cancel").addEventListener("click", () => dialog.close());
 
-    const boardObserver = new IntersectionObserver(records => {
-      if (records.some(record => record.isIntersecting)) {
-        boardObserver.disconnect();
-        void loadBoard();
-      }
-    }, { rootMargin: "200px" });
-    boardObserver.observe($("#doener-rangliste"));
+    moreScores?.addEventListener("click", () => void loadBoard(nextCursor));
+    void loadBoard();
 
     function celebrate(score) {
       const tier = tiers.find(([minimum]) => score >= minimum)[1];
