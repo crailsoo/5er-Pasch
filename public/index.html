@@ -57,6 +57,7 @@
           </button>
           <a class="btn btn-outline" data-discord href="#" aria-disabled="true">Unser Discord <span class="btn-symbol" aria-hidden="true">↗</span></a>
           <button type="button" class="btn btn-outline" id="claim-doener">Gratis Döner <span class="btn-symbol" aria-hidden="true">🥙</span></button>
+          <a class="btn btn-outline" href="#doener-rangliste">Döner-Rangliste <span class="btn-symbol" aria-hidden="true">↓</span></a>
         </div>
       </div>
       <a href="#weltkarte" class="scroll-cue">Mehr entdecken <span aria-hidden="true">↓</span></a>
@@ -66,9 +67,10 @@
     <section class="doener-board" id="doener-rangliste" aria-labelledby="doener-board-title">
       <div class="shell">
         <h2 id="doener-board-title">Döner-Rangliste</h2>
-        <p>Top 10 des Tages · Ein Wurf pro Browser · Neuer Wurf ab Mitternacht</p>
+        <p>Öffentliche Tagesrangliste · Ein Wurf pro Browser · Neuer Wurf ab Mitternacht</p>
         <p id="doener-board-status" role="status">Rangliste wird geladen …</p>
         <ol id="doener-scores" class="doener-scores"></ol>
+        <button type="button" class="btn btn-outline" id="doener-more" aria-controls="doener-scores" hidden>Weitere Plätze laden</button>
       </div>
     </section>
 
