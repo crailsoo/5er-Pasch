@@ -4,20 +4,8 @@ const PREFIX = "5erpasch:community:v1:";
 const ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const IMAGE_KEY = /^\d{4}-\d{2}-\d{2}\/[a-f0-9]{24}$/;
 const MAX_IMAGE = 600 * 1024;
-const GOAL = {
-  title: "Nether-Hub fertig bauen",
-  tasks: [
-    { id: "zentrum", label: "Zentrum und Hauptportal bauen" },
-    { id: "wege", label: "Hauptwege zu den Basen verbinden" },
-    { id: "schilder", label: "Wege beschildern" },
-    { id: "schutz", label: "Wege beleuchten und absichern" }
-  ]
-};
-const REQUIRED = 2;
-
 function buildPrefix(week) { return PREFIX + "build:" + week + ":"; }
 function votePrefix(week) { return PREFIX + "vote:" + week + ":"; }
-function taskPrefix(id) { return PREFIX + "goal:nether-hub:" + id + ":"; }
 
 function available(env) {
   return env.PLAYER_DATA && typeof env.PLAYER_SYNC_TOKEN === "string" && env.PLAYER_SYNC_TOKEN.length >= 32;
@@ -40,14 +28,6 @@ async function weekBuilds(kv, week) {
   return builds.map(key => key.metadata).filter(Boolean)
     .map(build => ({ ...build, week, votes: counts.get(build.id) || 0 }))
     .sort((a, b) => b.votes - a.votes || a.submittedAt.localeCompare(b.submittedAt) || a.id.localeCompare(b.id));
-}
-
-async function goalState(kv) {
-  const tasks = await Promise.all(GOAL.tasks.map(async task => {
-    const page = await kv.list({ prefix: taskPrefix(task.id), limit: REQUIRED });
-    return { ...task, confirmations: page.keys.length, done: page.keys.length >= REQUIRED };
-  }));
-  return { title: GOAL.title, required: REQUIRED, tasks };
 }
 
 async function readImage(request) {
@@ -106,8 +86,7 @@ export async function onRequestGet({ request, env }) {
         next: moveDays(week, -(offset + 4) * 7) >= "2026-11-30" ? offset + 4 : null
       });
     }
-    const [builds, goal] = await Promise.all([weekBuilds(kv, week), goalState(kv)]);
-    return json({ week, builds, goal });
+    return json({ week, builds: await weekBuilds(kv, week) });
   } catch {
     return json({ error: "Community-Daten konnten nicht geladen werden." }, 503);
   }
@@ -152,14 +131,6 @@ export async function onRequestPost({ request, env }) {
       if (previous && previous !== target) return json({ error: "Du hast diese Woche bereits abgestimmt." }, 409);
       if (!previous) await kv.put(key, target, { metadata: { target } });
       return json({ week, target });
-    }
-    if (action === "goal") {
-      const task = GOAL.tasks.find(({ id: taskId }) => taskId === request.headers.get("x-pasch-target"));
-      if (!task) return json({ error: "Aufgabe wurde nicht gefunden." }, 404);
-      const key = taskPrefix(task.id) + author;
-      const recorded = await kv.get(key);
-      if (!recorded) await kv.put(key, "1");
-      return json({ task: task.id, added: !recorded });
     }
     return json({ error: "Ungültige Aktion." }, 400);
   } catch {
