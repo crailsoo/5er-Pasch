@@ -1,0 +1,15 @@
+{
+  "mapUrl": "http://45.143.198.58:8189/",
+  "waypoints": [
+    {
+      "id": "creeper-farm",
+      "title": "Creeper-Farm",
+      "view": "world:275:63:-6820:96:0.58:0.19:0:0:perspective"
+    },
+    {
+      "id": "oberwelt",
+      "title": "Oberwelt",
+      "view": "world:-217:0:-4894:2989:-0.05:0:0:0:perspective"
+    }
+  ]
+}
