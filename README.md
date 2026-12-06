@@ -149,3 +149,11 @@ Spielerstatistiken und ausgewählten echten Achievements in den bestehenden
 Profilkarten sowie die optionalen Discord-Erfolgsmeldungen über euren
 Cloudflare-Statusbot. Keine weitere Paper-JAR notwendig; Live-Änderungen erst
 nach Review und ausdrücklich manueller Cloudflare-Worker-Aktualisierung.
+
+## Weltkamera
+
+GitHub Actions fotografiert die vorhandene BlueMap-3D-Ansicht einmal täglich und bei Änderungen an der Kamera-Konfiguration. Der Lauf „Weltkamera“ lässt sich in GitHub auch manuell starten. Die Website zeigt pro Kamerapunkt die jüngste erfolgreiche Aufnahme und ihren Zeitstempel.
+
+Für einen neuen Kamerapunkt in BlueMap die gewünschte Perspektive einstellen und den Teil der URL nach `#` kopieren. In [world-camera/waypoints.json](world-camera/waypoints.json) einen Eintrag mit eindeutiger `id`, sichtbarem `title` und dem kopierten `view` ergänzen. Dieselbe Kameraperspektive funktioniert in Oberwelt, Nether und End, sofern die jeweilige Karte in BlueMap gerendert wurde.
+
+Die Bilder werden auf dem Branch `world-camera` veröffentlicht. Bei einem vorübergehenden Verbindungsfehler behält die Galerie für diesen Kamerapunkt das letzte erfolgreiche Bild, solange seine Perspektive gleich bleibt. Die Aufnahmen zeigen den BlueMap-Renderstand der Welt.
