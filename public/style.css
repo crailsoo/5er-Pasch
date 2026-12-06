@@ -504,7 +504,8 @@ h1{font:600 clamp(74px,12vw,154px)/.9 var(--display);letter-spacing:-.07em;margi
   font-size: clamp(1.65rem, 4vw, 2.5rem);
 }
 .doener-board p { color: #e2c7a6; }
-#doener-board-status:empty { display: none; }
+#doener-board-status:empty, #doener-more[hidden] { display: none; }
+#doener-more { margin-top: 1rem; }
 .doener-scores {
   max-width: 39rem;
   margin: 1.25rem 0 0;
