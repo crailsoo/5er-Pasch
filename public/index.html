@@ -63,6 +63,15 @@
       <p class="photo-credit"><a href="https://modrinth.com/shader/complementary-reimagined" target="_blank" rel="noopener noreferrer">Bild: Complementary Reimagined / Modrinth</a></p>
     </section>
 
+    <section class="doener-board" id="doener-rangliste" aria-labelledby="doener-board-title">
+      <div class="shell">
+        <h2 id="doener-board-title">Döner-Rangliste</h2>
+        <p>Top 10 des Tages · Ein Wurf pro Browser · Neuer Wurf ab Mitternacht</p>
+        <p id="doener-board-status" role="status">Rangliste wird geladen …</p>
+        <ol id="doener-scores" class="doener-scores"></ol>
+      </div>
+    </section>
+
     <section class="crew-section section-pad" id="spieler">
       <div class="shell">
         <div class="section-heading crew-heading">
@@ -157,6 +166,18 @@
       <span>Mit Freunden gebaut.</span>
     </div>
   </footer>
+
+<dialog id="doener-name-dialog" class="doener-name-dialog" aria-labelledby="doener-name-title">
+  <form id="doener-name-form">
+    <h2 id="doener-name-title">Dein Name für die Rangliste</h2>
+    <label for="doener-name">Spitzname</label>
+    <input id="doener-name" name="name" required minlength="3" maxlength="16" pattern="[A-Za-z0-9_\-]{3,16}" title="3 bis 16 Buchstaben, Zahlen, Unterstriche oder Bindestriche" autocomplete="nickname" autofocus>
+    <div class="doener-name-actions">
+      <button type="submit" class="btn btn-light">Döner würfeln</button>
+      <button type="button" class="btn btn-outline" id="doener-name-cancel">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="player-profile" class="profile-dialog" aria-labelledby="profile-name">
   <div class="profile-dialog-inner">

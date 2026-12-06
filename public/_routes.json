@@ -2,7 +2,8 @@
   "version": 1,
   "include": [
     "/bluemap/*",
-    "/api/players"
+    "/api/players",
+    "/api/doener"
   ],
   "exclude": []
 }

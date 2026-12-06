@@ -23,15 +23,136 @@
     const colors = ["#ffcf56", "#ff735d", "#ac79ff", "#64e8ca", "#fff3c4"];
     let celebrationTimer;
 
+    const dialog = $("#doener-name-dialog");
+    const form = $("#doener-name-form");
+    const nameInput = $("#doener-name");
+    const scoreList = $("#doener-scores");
+    const boardStatus = $("#doener-board-status");
+    const dayFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", dateStyle: "short" });
+    const tiers = [[100, "MYTHISCH"], [90, "LEGENDÄR"], [70, "EPISCH"], [40, "KNUSPRIG"], [1, "SOLIDE"]];
+    let browserId;
+    let name;
+    let ownRoll;
+    let boardDay;
+    let serverEntries = [];
+    let rolling = false;
+
+    async function readResult(options) {
+      const response = await fetch("/api/doener", options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      return data;
+    }
+
+    function renderBoard() {
+      const mine = ownRoll?.day === boardDay ? ownRoll.entry : null;
+      const entries = new Map(serverEntries.map(entry => [entry.id, entry]));
+      if (mine) entries.set(mine.id, mine);
+      const top = [...entries.values()]
+        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+        .slice(0, 10);
+      let rank = 0;
+      const rows = top.map((entry, index) => {
+        if (entry.score !== top[index - 1]?.score) rank = index + 1;
+        const row = document.createElement("li");
+        const position = document.createElement("span");
+        const label = document.createElement("span");
+        const score = document.createElement("strong");
+        position.textContent = "#" + rank;
+        label.textContent = entry.name;
+        score.textContent = entry.score + " / 100";
+        if (entry.id === mine?.id) row.classList.add("is-mine");
+        row.append(position, label, score);
+        return row;
+      });
+      scoreList.replaceChildren(...rows);
+      boardStatus.textContent = rows.length ? "" : "Heute wurde noch kein Döner gewürfelt.";
+    }
+
+    async function loadBoard() {
+      try {
+        const { day, entries } = await readResult();
+        if (boardDay && day < boardDay) return;
+        boardDay = day;
+        serverEntries = entries;
+        renderBoard();
+      } catch {
+        if (!scoreList.children.length) boardStatus.textContent = "Rangliste konnte gerade nicht geladen werden.";
+      }
+    }
+
+    try {
+      browserId = localStorage.getItem("pasch-doener-id");
+      name = localStorage.getItem("pasch-doener-name");
+      if (!browserId) {
+        browserId = crypto.randomUUID();
+        localStorage.setItem("pasch-doener-id", browserId);
+      }
+    } catch {
+      browserId ??= crypto.randomUUID();
+    }
+
+    async function roll() {
+      if (rolling) return;
+      if (ownRoll?.day === dayFormat.format(new Date())) {
+        celebrate(ownRoll.entry.score);
+        return;
+      }
+
+      rolling = true;
+      doenerButton.disabled = true;
+      try {
+        ownRoll = await readResult({
+          method: "POST",
+          headers: { "x-doener-id": browserId, "x-doener-name": name }
+        });
+        if (boardDay !== ownRoll.day) {
+          boardDay = ownRoll.day;
+          serverEntries = [];
+        }
+        renderBoard();
+        celebrate(ownRoll.entry.score);
+        void loadBoard();
+      } catch {
+        toast("Döner-Wertung gerade nicht verfügbar. Versuch es nochmal.");
+      } finally {
+        rolling = false;
+        doenerButton.disabled = false;
+      }
+    }
+
     doenerButton.addEventListener("click", () => {
+      if (name) void roll();
+      else dialog.showModal();
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      name = nameInput.value;
+      try { localStorage.setItem("pasch-doener-name", name); } catch { /* Session name remains usable. */ }
+      dialog.close();
+      void roll();
+    });
+    $("#doener-name-cancel").addEventListener("click", () => dialog.close());
+
+    const boardObserver = new IntersectionObserver(records => {
+      if (records.some(record => record.isIntersecting)) {
+        boardObserver.disconnect();
+        void loadBoard();
+      }
+    }, { rootMargin: "200px" });
+    boardObserver.observe($("#doener-rangliste"));
+
+    function celebrate(score) {
+      const tier = tiers.find(([minimum]) => score >= minimum)[1];
       clearTimeout(celebrationTimer);
       celebration.innerHTML = `
         <div class="doener-stage">
           <div class="doener-rays" aria-hidden="true"></div>
           <div class="doener-prize">
             <span class="doener-kebab" aria-hidden="true">🥙</span>
-            <strong>LEGENDÄRER<br>DÖNER</strong>
-            <span>Virtueller Döner freigeschaltet!</span>
+            <strong>${tier}<br>${score} / 100</strong>
+            <span>Krassheit deines Döners</span>
           </div>
         </div>`;
 
@@ -59,7 +180,7 @@
       celebrationTimer = setTimeout(() => {
         celebration.replaceChildren();
       }, 3200);
-    });
+    }
   }
   const year=$("#year");if(year) year.textContent=new Date().getFullYear();
   const server=get(cfg.serverAddress);
