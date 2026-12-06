@@ -11,20 +11,16 @@ function available(env) {
   return env.PLAYER_DATA && typeof env.PLAYER_SYNC_TOKEN === "string" && env.PLAYER_SYNC_TOKEN.length >= 32;
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   if (!available(env)) return reply({ error: "Rangliste ist gerade nicht verfügbar." }, 503);
   const day = dayFormat.format(new Date());
-  const entries = [];
-  let cursor;
+  const params = new URL(request.url).searchParams;
+  const cursor = params.get("day") === day ? params.get("cursor") || undefined : undefined;
+  if (cursor && cursor.length > 2048) return reply({ error: "Ungültige Seite." }, 400);
   try {
-    do {
-      const page = await env.PLAYER_DATA.list({ prefix: PREFIX + day + ":", limit: 10 - entries.length, cursor });
-      for (const { metadata } of page.keys) {
-        if (metadata) entries.push(metadata);
-      }
-      cursor = page.list_complete ? undefined : page.cursor;
-    } while (cursor && entries.length < 10);
-    return reply({ day, entries });
+    const page = await env.PLAYER_DATA.list({ prefix: PREFIX + day + ":", limit: 25, cursor });
+    const entries = page.keys.map(key => key.metadata).filter(Boolean);
+    return reply({ day, entries, nextCursor: page.list_complete ? null : page.cursor });
   } catch {
     return reply({ error: "Rangliste konnte nicht geladen werden." }, 503);
   }
