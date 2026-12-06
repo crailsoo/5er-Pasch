@@ -6,14 +6,40 @@ const PREFIX = "5erpasch:doener:v1:";
 const CUP_PREFIX = "5erpasch:doener-cup:v1:";
 const FIRST_CUP_WEEK = "2026-11-30";
 
-async function weeklyWinner(kv, week) {
-  const page = await kv.list({ prefix: CUP_PREFIX + week + ":", limit: 1 });
-  const result = page.keys[0]?.metadata;
-  return { week, winner: result ? { name: result.name, score: result.score } : null };
+function weeklyScoreKey(week, day, { id, score }) {
+  const rank = String(100 - score).padStart(2, "0");
+  return CUP_PREFIX + week + ":" + rank + ":" + day + ":" + id;
 }
 
-async function cupPage(kv, before) {
-  const currentWeek = monday();
+async function weeklyWinner(kv, week, recentDays) {
+  const [stored, ...dailyPages] = await Promise.all([
+    kv.list({ prefix: CUP_PREFIX + week + ":", limit: 1 }),
+    ...recentDays.map(day => kv.list({ prefix: PREFIX + day + ":", limit: 1 }))
+  ]);
+
+  let best = stored.keys[0];
+  let needsBackfill = false;
+  dailyPages.forEach((page, index) => {
+    const entry = page.keys[0]?.metadata;
+    if (!entry) return;
+    const name = weeklyScoreKey(week, recentDays[index], entry);
+    if (!best || name < best.name) {
+      best = { name, metadata: { name: entry.name, score: entry.score } };
+      needsBackfill = true;
+    }
+  });
+
+  // Preserve a daily winner that predates the cup before its daily KV entry expires.
+  if (needsBackfill) {
+    await kv.put(best.name, "1", { metadata: best.metadata }).catch(() => {});
+  }
+  return { week, winner: best?.metadata || null };
+}
+
+async function cupPage(kv, before, day) {
+  const currentWeek = monday(day);
+  // Daily records expire after 48 hours. Include the extra date around a clock change.
+  const recentDays = [0, -1, -2, -3].map(offset => moveDays(day, offset));
   const weeks = [];
   let week = before ? moveDays(currentWeek, -7 * before) : currentWeek;
   for (let index = 0; index < 5 && week >= FIRST_CUP_WEEK; index++) {
@@ -22,7 +48,7 @@ async function cupPage(kv, before) {
   }
   return {
     currentWeek,
-    weeks: await Promise.all(weeks.map(value => weeklyWinner(kv, value))),
+    weeks: await Promise.all(weeks.map(value => weeklyWinner(kv, value, recentDays.filter(date => monday(date) === value)))),
     next: week >= FIRST_CUP_WEEK ? before + weeks.length : null
   };
 }
@@ -42,7 +68,7 @@ export async function onRequestGet({ request, env }) {
   if (params.get("cup") === "1") {
     const offset = Number(params.get("offset") || 0);
     if (!Number.isInteger(offset) || offset < 0 || offset > 5200) return reply({ error: "Ungültige Woche." }, 400);
-    try { return reply(await cupPage(env.PLAYER_DATA, offset)); }
+    try { return reply(await cupPage(env.PLAYER_DATA, offset, day)); }
     catch { return reply({ error: "Wochenpokal konnte nicht geladen werden." }, 503); }
   }
   const cursor = params.get("day") === day ? params.get("cursor") || undefined : undefined;
@@ -79,7 +105,7 @@ export async function onRequestPost({ request, env }) {
     if (!existing) {
       await env.PLAYER_DATA.put(storageKey, JSON.stringify(entry), { metadata: entry, expirationTtl: 172800 });
     }
-    const weeklyKey = CUP_PREFIX + monday(day) + ":" + String(100 - score).padStart(2, "0") + ":" + day + ":" + publicId;
+    const weeklyKey = weeklyScoreKey(monday(day), day, entry);
     if (!await env.PLAYER_DATA.get(weeklyKey)) {
       await env.PLAYER_DATA.put(weeklyKey, "1", { metadata: { name: entry.name, score: entry.score } });
     }
