@@ -125,6 +125,7 @@
         renderBoard();
         celebrate(ownRoll.entry.score);
         void loadBoard();
+        window.dispatchEvent(new CustomEvent("doener:roll", { detail: ownRoll }));
       } catch {
         toast("Döner-Wertung gerade nicht verfügbar. Versuch es nochmal.");
       } finally {
@@ -152,27 +153,29 @@
 
     function celebrate(score) {
       const tier = tiers.find(([minimum]) => score >= minimum)[1];
+      const mythic = score === 100;
+      const confettiCount = mythic ? 72 : 36;
       clearTimeout(celebrationTimer);
       celebration.innerHTML = `
-        <div class="doener-stage">
+        <div class="doener-stage${mythic ? " is-mythic" : ""}">
           <div class="doener-rays" aria-hidden="true"></div>
           <div class="doener-prize">
             <span class="doener-kebab" aria-hidden="true">🥙</span>
             <strong>${tier}<br>${score} / 100</strong>
-            <span>Krassheit deines Döners</span>
+            <span>${mythic ? "Döner des Schicksals" : "Krassheit deines Döners"}</span>
           </div>
         </div>`;
 
       if (!reducedMotion.matches) {
         const stage = celebration.firstElementChild;
-        for (let index = 0; index < 36; index++) {
+        for (let index = 0; index < confettiCount; index++) {
           const confetti = document.createElement("i");
           confetti.className = "doener-confetti";
           confetti.setAttribute("aria-hidden", "true");
           confetti.style.color = colors[index % colors.length];
           stage.append(confetti);
 
-          const angle = (index / 36) * 2 * Math.PI;
+          const angle = (index / confettiCount) * 2 * Math.PI;
           const distance = Math.min(window.innerWidth, window.innerHeight) * (0.32 + Math.random() * 0.32);
           const x = Math.cos(angle) * distance;
           const y = Math.sin(angle) * distance;

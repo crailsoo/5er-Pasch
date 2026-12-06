@@ -16,6 +16,7 @@
   <script src="profile-achievements.js" defer></script>
   <script src="world-chronicle.js" defer></script>
   <script src="map-embed.js" defer></script>
+  <script src="community.js" defer></script>
 </head>
 <body>
   <header class="header" id="top">
@@ -32,6 +33,8 @@
           <a href="#projekte">Projekte <span aria-hidden="true">03</span></a>
           <a href="#weltkarte">Weltkarte <span aria-hidden="true">04</span></a>
           <a href="#chronik">Chronik <span aria-hidden="true">05</span></a>
+          <a href="#community">Community</a>
+          <a href="#spielerduell">Spielerduell</a>
         <a href="stats.html">Stats <span aria-hidden="true">06</span></a>
           <a data-discord href="#" aria-disabled="true">Discord <span aria-hidden="true">↗</span></a>
         </nav>
@@ -71,6 +74,17 @@
         <p id="doener-board-status" role="status">Rangliste wird geladen …</p>
         <ol id="doener-scores" class="doener-scores"></ol>
         <button type="button" class="btn btn-outline" id="doener-more" aria-controls="doener-scores" hidden>Weitere Plätze laden</button>
+        <div class="pasch-cup" id="doener-pokal">
+          <h3>Döner-Wochenpokal</h3>
+          <p>Der höchste Wurf von Montag bis Sonntag gewinnt.</p>
+          <p id="cup-current" role="status">Wochenpokal wird geladen …</p>
+          <details>
+            <summary>Bisherige Sieger</summary>
+            <ul id="cup-history" class="pasch-list"></ul>
+            <p id="cup-history-status" role="status"></p>
+            <button type="button" id="cup-more" class="btn btn-outline" hidden>Ältere Wochen laden</button>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -101,6 +115,23 @@
           <div id="online-list" class="live-player-list" aria-live="polite">
             <span class="live-empty">Online-Spieler werden geladen …</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pasch-side section-pad" id="spielerduell" aria-labelledby="duel-title">
+      <div class="shell">
+        <h2 id="duel-title">Spielerduell</h2>
+        <div class="pasch-fields">
+          <label>Spieler 1 <select id="duel-first" disabled></select></label>
+          <label>Spieler 2 <select id="duel-second" disabled></select></label>
+        </div>
+        <p id="duel-status" role="status">Spielerstatistiken werden geladen …</p>
+        <div class="pasch-table-wrap">
+          <table id="duel-table" hidden>
+            <thead><tr><th scope="col">Statistik</th><th id="duel-first-name" scope="col"></th><th id="duel-second-name" scope="col"></th></tr></thead>
+            <tbody id="duel-results"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -149,6 +180,32 @@
       </div>
     </section>
 
+    <section class="pasch-side section-pad" id="community" aria-labelledby="build-title">
+      <div class="shell pasch-community">
+        <div>
+          <h2 id="build-title">Bauwerk der Woche</h2>
+          <p>Reich einen Minecraft-Screenshot ein und stimm für deinen Favoriten ab. Der Wochensieger erscheint in der Weltchronik.</p>
+          <div id="build-entries" class="pasch-builds"></div>
+          <details>
+            <summary>Bauwerk einreichen</summary>
+            <form id="build-form" class="pasch-form">
+              <label>Titel <input id="build-name" type="text" minlength="3" maxlength="50" required></label>
+              <label>Screenshot <input id="build-image" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+              <button type="submit" class="btn btn-light">Screenshot öffentlich einreichen</button>
+            </form>
+          </details>
+          <p id="build-status" role="status">Bauwerke werden geladen …</p>
+        </div>
+        <div>
+          <h2>Community-Ziel</h2>
+          <h3 id="goal-title">Nether-Hub fertig bauen</h3>
+          <progress id="goal-progress" value="0" max="4" aria-labelledby="goal-title"></progress>
+          <p id="goal-status" role="status">Fortschritt wird geladen …</p>
+          <ul id="goal-tasks" class="pasch-list"></ul>
+        </div>
+      </div>
+    </section>
+
     <section class="chronicle-section section-pad" id="chronik" aria-labelledby="chronicle-heading">
       <div class="shell">
         <div class="chronicle-heading">
@@ -158,6 +215,11 @@
         <div class="chronicle-list" id="chronicle-list" aria-label="Ereignisse unserer Welt">
           <p class="empty-copy">Unsere gemeinsame Geschichte wächst mit der Welt.</p>
         </div>
+        <section id="build-hall" class="pasch-build-hall" aria-labelledby="build-hall-title" hidden>
+          <h3 id="build-hall-title">Bauwerke der Woche</h3>
+          <div id="build-winners" class="pasch-builds"></div>
+          <button type="button" class="btn btn-outline" id="build-history-more" aria-controls="build-winners" hidden>Ältere Sieger laden</button>
+        </section>
       </div>
     </section>
   </main>
@@ -166,6 +228,8 @@
     <div class="shell footer-inner">
       <span>5er Pasch © <span id="year">2026</span></span>
       <span>Mit Freunden gebaut.</span>
+      <button type="button" id="hidden-creeper" class="pasch-creeper" aria-label="Verdächtiges Augenpaar"><span aria-hidden="true">👀</span></button>
+      <span id="creeper-title" role="status"></span>
     </div>
   </footer>
 
