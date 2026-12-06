@@ -16,6 +16,7 @@
   <script src="profile-achievements.js" defer></script>
   <script src="world-chronicle.js" defer></script>
   <script src="map-embed.js" defer></script>
+  <script src="world-camera.js" defer></script>
   <script src="community.js?v=2" defer></script>
 </head>
 <body>
@@ -32,6 +33,7 @@
           <a href="#spieler">Spieler <span aria-hidden="true">02</span></a>
           <a href="#projekte">Projekte <span aria-hidden="true">03</span></a>
           <a href="#weltkarte">Weltkarte <span aria-hidden="true">04</span></a>
+          <a href="#weltkamera">Weltkamera</a>
           <a href="#chronik">Chronik <span aria-hidden="true">05</span></a>
           <a href="#community">Bauwerk der Woche</a>
         <a href="stats.html">Stats <span aria-hidden="true">06</span></a>
@@ -130,6 +132,15 @@
     <button type="button" data-map-retry hidden>Erneut versuchen</button>
   </div>
 </div></div>
+    </section>
+
+    <section class="world-camera section-pad" id="weltkamera" aria-labelledby="world-camera-title">
+      <div class="shell">
+        <h2 id="world-camera-title">Weltkamera</h2>
+        <p>Automatische BlueMap-Aufnahmen von festen Kamerapunkten auf 5er Pasch.</p>
+        <p id="world-camera-status" role="status">Aufnahmen werden geladen …</p>
+        <div class="world-camera-shots" id="world-camera-shots"></div>
+      </div>
     </section>
 
     <section class="projects section-pad" id="projekte">
