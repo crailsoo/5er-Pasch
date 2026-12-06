@@ -3,7 +3,8 @@
   "include": [
     "/bluemap/*",
     "/api/players",
-    "/api/doener"
+    "/api/doener",
+    "/api/community"
   ],
   "exclude": []
 }
