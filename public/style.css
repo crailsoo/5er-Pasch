@@ -584,3 +584,38 @@ h1{font:600 clamp(74px,12vw,154px)/.9 var(--display);letter-spacing:-.07em;margi
 .is-mythic .doener-rays { background: repeating-conic-gradient(#faaaff88 0deg 8deg, transparent 8deg 26deg, #6dddf87a 26deg 32deg, transparent 32deg 45deg); }
 .is-mythic .doener-prize strong { color: #ffddff; text-shadow: 0 5px #651d9c, 0 0 42px #f08eff; }
 .is-mythic .doener-kebab { filter: drop-shadow(0 0 40px #ee79ff) drop-shadow(0 0 18px #65dcff); }
+
+.world-camera { background: #211710; color: #fff3da; }
+.world-camera h2 { margin: 0 0 .45rem; }
+.world-camera p { color: #e2c7a6; }
+#world-camera-status:empty { display: none; }
+.world-camera-shots {
+  min-height: 1px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+.world-camera-shots figure {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #584328;
+  border-radius: .75rem;
+  background: #302218;
+}
+.world-camera-shots figure > a { display: block; }
+.world-camera-shots figure > a:focus-visible { outline-offset: -4px; }
+.world-camera-shots img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 14 / 9;
+  object-fit: cover;
+  background: #211710;
+}
+.world-camera-shots figcaption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: .45rem .8rem;
+  padding: .8rem 1rem;
+}
+.world-camera-shots time { grid-row: 2; color: #e2c7a6; font-size: .85rem; }
+.world-camera-shots figcaption a { color: #ffda84; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
