@@ -16,7 +16,7 @@
   <script src="profile-achievements.js" defer></script>
   <script src="world-chronicle.js" defer></script>
   <script src="map-embed.js" defer></script>
-  <script src="community.js" defer></script>
+  <script src="community.js?v=2" defer></script>
 </head>
 <body>
   <header class="header" id="top">
@@ -33,8 +33,7 @@
           <a href="#projekte">Projekte <span aria-hidden="true">03</span></a>
           <a href="#weltkarte">Weltkarte <span aria-hidden="true">04</span></a>
           <a href="#chronik">Chronik <span aria-hidden="true">05</span></a>
-          <a href="#community">Community</a>
-          <a href="#spielerduell">Spielerduell</a>
+          <a href="#community">Bauwerk der Woche</a>
         <a href="stats.html">Stats <span aria-hidden="true">06</span></a>
           <a data-discord href="#" aria-disabled="true">Discord <span aria-hidden="true">↗</span></a>
         </nav>
@@ -119,23 +118,6 @@
       </div>
     </section>
 
-    <section class="pasch-side section-pad" id="spielerduell" aria-labelledby="duel-title">
-      <div class="shell">
-        <h2 id="duel-title">Spielerduell</h2>
-        <div class="pasch-fields">
-          <label>Spieler 1 <select id="duel-first" disabled></select></label>
-          <label>Spieler 2 <select id="duel-second" disabled></select></label>
-        </div>
-        <p id="duel-status" role="status">Spielerstatistiken werden geladen …</p>
-        <div class="pasch-table-wrap">
-          <table id="duel-table" hidden>
-            <thead><tr><th scope="col">Statistik</th><th id="duel-first-name" scope="col"></th><th id="duel-second-name" scope="col"></th></tr></thead>
-            <tbody id="duel-results"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
     <section class="map-home" id="weltkarte" aria-labelledby="home-map-heading">
       <div class="shell map-heading"><p class="overline">Unsere Minecraft-Welt</p>
         <div class="map-heading-row"><h2 id="home-map-heading">Weltkarte.</h2><a href="map.html">Groß ansehen ↗</a></div>
@@ -181,28 +163,19 @@
     </section>
 
     <section class="pasch-side section-pad" id="community" aria-labelledby="build-title">
-      <div class="shell pasch-community">
-        <div>
-          <h2 id="build-title">Bauwerk der Woche</h2>
-          <p>Reich einen Minecraft-Screenshot ein und stimm für deinen Favoriten ab. Der Wochensieger erscheint in der Weltchronik.</p>
-          <div id="build-entries" class="pasch-builds"></div>
-          <details>
-            <summary>Bauwerk einreichen</summary>
-            <form id="build-form" class="pasch-form">
-              <label>Titel <input id="build-name" type="text" minlength="3" maxlength="50" required></label>
-              <label>Screenshot <input id="build-image" type="file" accept="image/png,image/jpeg,image/webp" required></label>
-              <button type="submit" class="btn btn-light">Screenshot öffentlich einreichen</button>
-            </form>
-          </details>
-          <p id="build-status" role="status">Bauwerke werden geladen …</p>
-        </div>
-        <div>
-          <h2>Community-Ziel</h2>
-          <h3 id="goal-title">Nether-Hub fertig bauen</h3>
-          <progress id="goal-progress" value="0" max="4" aria-labelledby="goal-title"></progress>
-          <p id="goal-status" role="status">Fortschritt wird geladen …</p>
-          <ul id="goal-tasks" class="pasch-list"></ul>
-        </div>
+      <div class="shell">
+        <h2 id="build-title">Bauwerk der Woche</h2>
+        <p>Reich einen Minecraft-Screenshot ein und stimm für deinen Favoriten ab. Der Wochensieger erscheint in der Weltchronik.</p>
+        <div id="build-entries" class="pasch-builds"></div>
+        <details>
+          <summary>Bauwerk einreichen</summary>
+          <form id="build-form" class="pasch-form">
+            <label>Titel <input id="build-name" type="text" minlength="3" maxlength="50" required></label>
+            <label>Screenshot <input id="build-image" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+            <button type="submit" class="btn btn-light">Screenshot öffentlich einreichen</button>
+          </form>
+        </details>
+        <p id="build-status" role="status">Bauwerke werden geladen …</p>
       </div>
     </section>
 
