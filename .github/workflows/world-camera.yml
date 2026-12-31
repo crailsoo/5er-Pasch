@@ -1,13 +1,15 @@
 name: Weltkamera
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'world-camera/**'
-      - '.github/workflows/world-camera.yml'
-  schedule:
-    - cron: '23 17 * * *'
+  # PAUSED 2026-12-31: Minecraft hosting subscription ended.
+  # Restore the original push and schedule triggers below when the server returns.
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - 'world-camera/**'
+  #     - '.github/workflows/world-camera.yml'
+  # schedule:
+  #   - cron: '23 17 * * *'
   workflow_dispatch:
 
 concurrency:
